@@ -433,7 +433,7 @@ button.stat:active{transform:scale(.98)}
 .ingt{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 10px;text-align:left;min-width:0;min-height:58px;color:var(--ink)}
 .ingt .ie{flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;font-size:18px}
 .ingt .ie i{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.5}
-.ingt .it{flex:1;min-width:0;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.ingt .it{flex:1;min-width:0;font-size:13.5px;line-height:1.25;overflow-wrap:break-word;hyphens:auto}
 .ingt .it b{display:block;font-size:14.5px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
 .ingt .ck{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
 .ingt[aria-pressed="true"]{opacity:.55}
@@ -1703,6 +1703,9 @@ const prevMonth = () => addMonths(today().slice(0, 7) + '-01', -1).slice(0, 7);
 const pref = {get(k, d) { try { return localStorage.getItem('casa.' + k) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('casa.' + k, v); } catch (e) {} }};
 
 /* ---------- Claude (solo quando l'app è aperta dentro Claude) ---------- */
+/* Versione 1.0 per il Play Store: tutta gratuita. Assistente, prova e abbonamenti arrivano con un aggiornamento
+   (servono la fatturazione di Google Play e un server per l'assistente). Con false torna tutto come prima. */
+const FREE_RELEASE = true;
 let AI = null, AI_IMG = false, DL = null;
 let canDownload = true; try { canDownload = window.top === window; } catch (e) { canDownload = false; }
 /* modalità personale: fuori da Claude, con una chiave API di Anthropic salvata solo su questo dispositivo */
@@ -1759,12 +1762,12 @@ function keyAI(key) {
   fn.limits = async () => ({maxPromptBytes: 262144, images: {maxCount: 5, maxInputBytes: 20e6, mediaTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif']}});
   return fn;
 }
-function useKeyAI() { if (IN_CLAUDE) return; const k = pref.get('apikey', ''); AI = k ? keyAI(k) : null; AI_IMG = !!k; }
+function useKeyAI() { if (IN_CLAUDE || FREE_RELEASE) return; const k = pref.get('apikey', ''); AI = k ? keyAI(k) : null; AI_IMG = !!k; }
 useKeyAI();
 (async () => {
   const c = window.claude; if (!c || typeof c.use !== 'function') return;
   try { DL = await c.use('downloads'); } catch (e) { DL = null; }
-  try { AI = await c.use('sample'); if (AI) { const l = await AI.limits().catch(() => null); AI_IMG = !!(l && l.images); } } catch (e) { AI = null; }
+  if (!FREE_RELEASE) try { AI = await c.use('sample'); if (AI) { const l = await AI.limits().catch(() => null); AI_IMG = !!(l && l.images); } } catch (e) { AI = null; }
   render();
 })();
 function aiErr(e) {
@@ -2154,7 +2157,7 @@ const TAB_MOD = {ricette: 'ricette', menu: 'ricette', spesa: 'spesa', bollette: 
 const tabOn = k => !TAB_MOD[k] || on(TAB_MOD[k]);
 
 /* premium: per ora solo la prova di 14 giorni sul dispositivo; l'abbonamento arriverà con Google Play */
-const isPremium = () => hasKey() || !!(S.premium && (S.premium.sub || (S.premium.trialEnd && S.premium.trialEnd >= today())));
+const isPremium = () => !FREE_RELEASE && (hasKey() || !!(S.premium && (S.premium.sub || (S.premium.trialEnd && S.premium.trialEnd >= today()))));
 const pBadge = '<span class="pbadge">Premium</span>';
 function premiumRows(mods) {
   const r = [];
@@ -2291,11 +2294,12 @@ function startTour() {
   if (sheetOpen) hideSheet();
   $('#tour').hidden = false; document.body.style.overflow = 'hidden'; renderTour();
 }
-const tourSteps = () => ['welcome', 'family', 'mods', ...(tour.d.mods.bollette || tour.d.mods.conti ? ['prefs'] : []), 'notifs', 'premium'];
+const tourSteps = () => ['welcome', 'family', 'mods', ...(tour.d.mods.bollette || tour.d.mods.conti ? ['prefs'] : []), 'notifs', ...(FREE_RELEASE ? [] : ['premium'])];
 const tgl = (act, k, pressed, emo, title, sub, extra = '') => `<button class="mod" data-a="${act}" data-k="${k}" aria-pressed="${!!pressed}"><span class="emo">${emo}</span><span class="rt"><b>${title}</b><small>${sub}</small></span><span class="tick">${ic('check','sm')}</span></button>${extra}`;
 function renderTour() {
   const steps = tourSteps(), k = steps[tour.step], d = tour.d;
-  let body = '', foot = `<button class="btn primary wide" data-a="tourNext">Avanti</button>`;
+  const last = tour.step === steps.length - 1;
+  let body = '', foot = `<button class="btn primary wide" data-a="tourNext">${last ? 'Inizia' : 'Avanti'}</button>`;
   if (k === 'welcome') {
     body = `<div class="tour-hero">🏡</div><h1>Benvenuti in Casa in Ordine</h1><p class="lead">Ricette, spesa, bollette e promemoria della famiglia in un'app sola. In un minuto la prepariamo su misura per voi.</p>`;
     foot = `<button class="btn primary wide" data-a="tourNext">Iniziamo</button>`;
@@ -3024,9 +3028,9 @@ function sheetSettings() {
     <div class="chipline" style="margin-bottom:14px">${DIETS.map(([v, l]) => `<label class="chip chk"><input type="checkbox" id="set-diet-${v.replace(' ', '-')}" name="diet_${v}" ${S.settings.diet.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}</div>
     <label class="field"><span>Aspetto</span><select id="set-theme" name="theme"><option value="auto" ${theme === 'auto' ? 'selected' : ''}>Come il telefono</option><option value="light" ${theme === 'light' ? 'selected' : ''}>Chiaro</option><option value="dark" ${theme === 'dark' ? 'selected' : ''}>Scuro</option></select></label>
     <div class="actions"><button class="btn primary">Salva impostazioni</button></div></form>
-    <p class="h3" style="margin-top:22px">Premium</p>
-    <div class="actions two-c" style="margin:0 0 6px"><button class="btn" data-a="premium">${isPremium() ? 'Premium attivo' : 'Scopri Premium'}</button><button class="btn ghost" data-a="tour">Rifai il tour</button></div>
-    ${!IN_CLAUDE ? `<details class="adv" ${hasKey() ? 'open' : ''}><summary>Avanzate</summary>
+    ${FREE_RELEASE ? `<div class="actions" style="margin:18px 0 6px"><button class="btn ghost" data-a="tour">Rifai il tour iniziale</button></div>` : `<p class="h3" style="margin-top:22px">Premium</p>
+    <div class="actions two-c" style="margin:0 0 6px"><button class="btn" data-a="premium">${isPremium() ? 'Premium attivo' : 'Scopri Premium'}</button><button class="btn ghost" data-a="tour">Rifai il tour</button></div>`}
+    ${!IN_CLAUDE && !FREE_RELEASE ? `<details class="adv" ${hasKey() ? 'open' : ''}><summary>Avanzate</summary>
       <p class="empty-s" style="margin:8px 0 10px;font-size:14px">Solo per uso personale: con una tua chiave API di Anthropic l'assistente funziona anche qui, con tutte le funzioni Premium. La chiave resta su questo dispositivo e non finisce nelle copie di sicurezza. Ogni richiesta costa qualche centesimo sul tuo account Anthropic.</p>
       ${hasKey() ? `<p class="st-good" style="margin:0 0 10px">Chiave attiva: ${esc(pref.get('apikey', '').slice(0, 10))}…${esc(pref.get('apikey', '').slice(-4))}</p><div class="actions two-c"><button class="btn" data-a="keyTest">Prova la chiave</button><button class="btn danger" data-a="keyDel">Rimuovi</button></div><p class="hint" id="key-st" style="text-align:left"></p>`
       : `<form data-form="apikey" autocomplete="off"><label class="field"><span>Chiave API di Anthropic</span><input id="set-key" name="key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false"><small>La crei su console.anthropic.com, alla voce API Keys.</small></label><div class="actions"><button class="btn primary">Salva la chiave</button></div></form>`}
@@ -3090,7 +3094,7 @@ function sheetAddRecipe(text = '') {
   const canAI = AI && isPremium();
   openSheet('Aggiungi una ricetta', `<form data-form="imp" autocomplete="off">
     <label class="field"><span>Link o testo della ricetta</span><textarea id="imp-src" name="src" rows="4" placeholder="Incolla il link di una ricetta, oppure il testo (anche la didascalia di un video o un messaggio)">${esc(text)}</textarea>
-    <small>${HTTP ? 'Dai siti di ricette la leggo direttamente. ' : 'Qui non posso aprire i link: incolla il testo della ricetta. '}${canAI ? 'Testi, didascalie e pagine senza ricetta strutturata li legge l\'assistente.' : 'Per testi e didascalie serve l\'assistente (Premium).'}</small></label>
+    <small>${HTTP ? 'Dai siti di ricette la leggo direttamente. ' : 'Qui non posso aprire i link: incolla il testo della ricetta. '}${canAI ? 'Testi, didascalie e pagine senza ricetta strutturata li legge l\'assistente.' : (FREE_RELEASE ? 'Per testi e didascalie, copia ingredienti e procedimento in una ricetta nuova.' : 'Per testi e didascalie serve l\'assistente (Premium).')}</small></label>
     <div class="actions"><button class="btn primary">${ic('book','sm')} Leggi la ricetta</button></div></form>
     ${AI_IMG && canAI ? `<label class="btn wide photo-btn" style="margin-top:10px">${ic('camera','sm')} Da foto o screenshot<input type="file" id="imp-photos" accept="image/*" multiple class="vh"></label>` : AI ? `<button class="btn wide" style="margin-top:10px" data-a="premium">${ic('camera','sm')} Da foto o screenshot ${pBadge}</button>` : ''}
     <p class="hint" id="imp-st" style="text-align:left;margin:10px 2px 0"></p>
@@ -3118,7 +3122,7 @@ async function importRecipe(text, images) {
     }
     const content = [rest, html ? pageText(html) : ''].filter(Boolean).join('\n\n').trim();
     if (!content) return impSt(url && !HTTP ? 'Qui non posso aprire i link: incolla il testo della ricetta.' : url ? 'Non riesco ad aprire la pagina. Copia il testo della ricetta e incollalo qui.' : 'Incolla un link o il testo di una ricetta.', 'st-bad');
-    if (!canAI) return impSt(url ? 'Questa pagina non ha la ricetta in un formato che so leggere da solo: con Premium la legge l\'assistente.' : 'Per leggere un testo serve l\'assistente (Premium).', 'st-bad');
+    if (!canAI) return impSt(FREE_RELEASE ? (url ? 'Questa pagina non ha la ricetta in un formato che so leggere: aprila e copia ingredienti e procedimento in una ricetta nuova.' : 'Non riesco a leggere questo testo: copia ingredienti e procedimento in una ricetta nuova.') : url ? 'Questa pagina non ha la ricetta in un formato che so leggere da solo: con Premium la legge l\'assistente.' : 'Per leggere un testo serve l\'assistente (Premium).', 'st-bad');
     impSt('L\'assistente sta leggendo la ricetta…');
     sheetRecipeForm(null, await aiRecipeFrom(content, null, url));
   } catch (e) {
@@ -3380,7 +3384,7 @@ const A = {
   },
   tour: () => startTour(),
   tourNo: () => { S.onboarded = 'done'; save(); render(); },
-  tourNext: () => { const n = tourSteps().length; if (tour.step < n - 1) { tour.step++; renderTour(); } },
+  tourNext: () => { const n = tourSteps().length; if (tour.step < n - 1) { tour.step++; renderTour(); } else finishTour(false); },
   tourBack: () => { if (tour.step > 0) { tour.step--; renderTour(); } },
   tourDone: d => finishTour(!!d.trial),
   tourPeople: d => { tour.d.people = Math.max(1, Math.min(20, tour.d.people + Number(d.d))); renderTour(); },

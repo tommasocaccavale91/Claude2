@@ -1,4 +1,4 @@
-name: Casa in Ordine — APK Android
+name: Casa in Ordine — Android
 
 on:
   push:
@@ -17,6 +17,11 @@ jobs:
     defaults:
       run:
         working-directory: casa
+    env:
+      # il numero di versione sale a ogni build: il Play Store vuole sempre un numero più alto
+      VERSION_CODE: ${{ github.run_number }}
+      # la versione per il Play Store si firma solo se nei Secrets del repository c'è la chiave
+      HAS_KEY: ${{ secrets.CASA_KEYSTORE_B64 != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -50,3 +55,28 @@ jobs:
         with:
           name: casa-in-ordine-apk
           path: casa/android/app/build/outputs/apk/debug/*.apk
+
+      - name: Prepare the Play Store signing key
+        if: env.HAS_KEY == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.CASA_KEYSTORE_B64 }}
+        run: |
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "CASA_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build the signed bundle for the Play Store (AAB)
+        if: env.HAS_KEY == 'true'
+        working-directory: casa/android
+        env:
+          CASA_KEYSTORE_PASSWORD: ${{ secrets.CASA_KEYSTORE_PASSWORD }}
+          CASA_KEY_ALIAS: ${{ secrets.CASA_KEY_ALIAS }}
+          CASA_KEY_PASSWORD: ${{ secrets.CASA_KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew bundleRelease --no-daemon --stacktrace
+          rm -f "$CASA_KEYSTORE"
+
+      - uses: actions/upload-artifact@v5
+        if: env.HAS_KEY == 'true'
+        with:
+          name: casa-in-ordine-play-store
+          path: casa/android/app/build/outputs/bundle/release/*.aab

@@ -2,7 +2,8 @@
 // - microfono e servizio di riconoscimento vocale (Android 11 e successivi)
 // - "Casa in Ordine" nel menu Condividi per testi, link e immagini
 // - consegna della condivisione anche quando l'app era chiusa
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+// - icona, schermata di avvio, numero di versione e firma per il Play Store
+import { readFileSync, writeFileSync, readdirSync, statSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
 
 const file = 'android/app/src/main/AndroidManifest.xml';
@@ -64,4 +65,44 @@ public class MainActivity extends BridgeActivity {
 }
 `);
 }
-console.log('Progetto Android pronto');
+/* icona dell'app e schermata di avvio (disegnate in resources/, vedi resources/icona.svg) */
+cpSync('resources/android/res', 'android/app/src/main/res', { recursive: true, force: true });
+const styles = 'android/app/src/main/res/values/styles.xml';
+let st = readFileSync(styles, 'utf8');
+if (!st.includes('windowSplashScreenBackground')) {
+  st = st.replace(/(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/, `$1
+        <item name="windowSplashScreenBackground">#2E5E4E</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>`);
+  if (!st.includes('windowSplashScreenBackground')) throw new Error('styles.xml: tema di avvio non trovato');
+  writeFileSync(styles, st);
+}
+
+/* versione: il nome viene da package.json, il numero sale a ogni build (VERSION_CODE dalla CI);
+   firma per il Play Store solo se la CI fornisce la chiave (CASA_KEYSTORE e password) */
+const gradle = 'android/app/build.gradle';
+let g = readFileSync(gradle, 'utf8');
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+g = g.replace(/versionCode \d+/, `versionCode ${parseInt(process.env.VERSION_CODE || '1', 10)}`).replace(/versionName "[^"]*"/, `versionName "${version}"`);
+if (!g.includes('signingConfigs')) {
+  g = g.replace(/\n    buildTypes \{\n        release \{\n/, `
+    signingConfigs {
+        release {
+            if (System.getenv("CASA_KEYSTORE")) {
+                storeFile file(System.getenv("CASA_KEYSTORE"))
+                storePassword System.getenv("CASA_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CASA_KEY_ALIAS")
+                keyPassword System.getenv("CASA_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv("CASA_KEYSTORE")) {
+                signingConfig signingConfigs.release
+            }
+`);
+  if (!g.includes('signingConfigs')) throw new Error('build.gradle: blocco buildTypes non trovato');
+}
+writeFileSync(gradle, g);
+console.log(`Progetto Android pronto · versione ${version} (${parseInt(process.env.VERSION_CODE || '1', 10)})`);
