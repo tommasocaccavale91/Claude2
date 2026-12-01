@@ -70,7 +70,7 @@ Scegli tu le sezioni che ti servono: l'app mostra solo quelle. Tema chiaro e scu
 
 **Categoria:** Cibo e bevande (in alternativa: Casa e arredamento)
 **Tag:** ricette, lista della spesa, menù settimanale, bollette, budget familiare
-**Email di contatto:** l'indirizzo dedicato all'app
+**Email di contatto:** marketing.tommasocaccavale@gmail.com
 **Informativa sulla privacy:** l'indirizzo pubblico della pagina `docs/privacy.html`
 
 ## Contenuti dell'app (Monitoraggio e rilascio › Contenuti dell'app)
