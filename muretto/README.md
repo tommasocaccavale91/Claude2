@@ -4,7 +4,7 @@ Gioco manageriale e di corse in campionati inventati di monoposto. Dirigi una sc
 
 La carriera da pilota è nascosta dal menu iniziale (`CAREER_DRIVER = false` in `index.html`): il codice resta e i salvataggi già esistenti continuano a funzionare. Basta rimettere `true` per riattivarla.
 
-Tutto è in un solo file: `muretto/index.html`.
+Tutto è in un solo file: `muretto/index.html`. L'app Android (Capacitor, AdMob, acquisti in app, vibrazione, tasto indietro) è in `muretto-app/`: guida in `muretto-app/docs/PUBBLICAZIONE.md`, scheda dello store e grafica in `muretto-app/store/`.
 
 ## Weekend di gara
 

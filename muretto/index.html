@@ -401,6 +401,8 @@ table.std tr.me td{font-weight:800}
 .tipb::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-bottom:0;border-top-color:#F6F3EA}
 .dlap em{display:block;font-style:normal;font-family:var(--f-mono);font-size:11px;font-weight:700;margin-top:3px;min-height:13px}
 .dlap em.good{color:#4CC28A}
+@media (max-width:390px){.dpos b{font-size:38px}.dpos span{font-size:16px}.dlap b{font-size:22px}.dright{gap:5px}.dbtn{width:34px;height:34px;border-radius:10px;font-size:12px}}
+@media (max-width:340px){.dpos b{font-size:32px}.dbtn{width:30px;height:30px}}
 .pctl{grid-template-columns:1fr}
 
 /* ---------- Risultati ---------- */
@@ -3260,7 +3262,7 @@ function renderResults(res, raceNo, prize, obj, objOk, total, cx) {
     '<div class="go"><div class="wrap"><button class="btn primary wide" id="back">' + (c.round > c.seasonLen ? 'Fine stagione' : 'Prossimo GP') + '</button></div></div></div>';
   document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const x = ev.ch[+b.dataset.ch]; x.f(); c.drivers.forEach(d => d.mor = clamp(d.mor || 70, 30, 100)); save(); track('press_choice', { who:ev.who, k:+b.dataset.ch }); $('#choices').outerHTML = '<p class="outcome">' + x.s + '</p>'; });
   $('#dbl').onclick = async e => { const b = e.currentTarget; b.disabled = true; if (await rewarded('double_prize')) { c.credits += prize; save(); $('#tot').textContent = (total + prize >= 0 ? '+' : '−') + fmtCr(Math.abs(total + prize)); b.textContent = 'Premi raddoppiati'; document.querySelector('.mast .cr').innerHTML = '<i></i>' + fmtCr(c.credits); } else b.disabled = false; };
-  $('#back').onclick = async () => { if (!S.noAds && S.races % 2 === 0) await adOverlay('inter'); renderBox(); };
+  $('#back').onclick = async () => { if (!S.noAds && S.races % 2 === 0) { if (window.NATIVE) { track('ad_interstitial', {}); await window.NATIVE.interstitial(); } else await adOverlay('inter'); } renderBox(); };
 }
 
 /* =====================  Fine stagione  ===================== */
@@ -3351,7 +3353,7 @@ function openSheet(html, sticky) {
   if (!sticky) { sc.addEventListener('click', e => { if (e.target === sc) closeSheet(); }); $('#sx').onclick = closeSheet; }
 }
 function closeSheet() { const s = $('#scrim'); if (s) s.remove(); }
-function prodRow(key, icon, feature) { const k = SKU[key]; return '<button class="prod' + (feature ? ' feature' : '') + '" data-buy="' + key + '"><span class="pi">' + icon + '</span><div><b>' + k.n + (k.tag ? '<span class="ribbon">' + k.tag + '</span>' : '') + '</b><span>' + (k.d || 'Per sviluppo, mercato, strutture e livree') + '</span></div><span class="p">' + eur(k.price) + '</span></button>'; }
+function prodRow(key, icon, feature) { const k = SKU[key]; return '<button class="prod' + (feature ? ' feature' : '') + '" data-buy="' + key + '"><span class="pi">' + icon + '</span><div><b>' + k.n + (k.tag ? '<span class="ribbon">' + k.tag + '</span>' : '') + '</b><span>' + (k.d || 'Per sviluppo, mercato, strutture e livree') + '</span></div><span class="p">' + (window.NATIVE && window.NATIVE.price ? window.NATIVE.price(k.id, eur(k.price)) : eur(k.price)) + '</span></button>'; }
 function openShop(source) {
   track('shop_view', { source });
   const c = C(), live = S.starterAt && !S.starterBought && Date.now() < S.starterAt + 48 * 3600e3;
@@ -3362,10 +3364,16 @@ function openShop(source) {
   h += '<h3>Stagione</h3>' + (c.pass ? '<p class="outcome">Pass stagionale attivo.</p>' : prodRow('pass', 'P', true));
   h += '<h3>Crediti</h3>' + prodRow('c1', '◆') + prodRow('c2', '◆') + prodRow('c3', '◆', true) + prodRow('c4', '◆');
   h += '<h3>Muretto Pro</h3>' + (S.pro ? '<p class="outcome">Muretto Pro attivo.</p>' : prodRow('pro', 'P+', true) + (S.noAds ? '' : prodRow('noads', '✕')));
-  h += '<p class="legal">Prezzi IVA inclusa. Nessun acquisto casuale: sai sempre cosa compri. Nel browser gli acquisti sono simulati.</p>';
+  if (window.NATIVE) h += '<div style="display:flex;gap:14px;flex-wrap:wrap"><button class="linkbtn" id="restoreB">Ripristina acquisti</button><button class="linkbtn" id="privB">Privacy e annunci</button></div>';
+  h += '<p class="legal">Prezzi IVA inclusa. Nessun acquisto casuale: sai sempre cosa compri.' + (window.NATIVE ? '' : ' Nel browser gli acquisti sono simulati.') + '</p>';
   openSheet(h);
   document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => buy(b.dataset.buy, 'shop'));
   bindVC(() => { renderBox(); openShop(source); });
+  const rs = $('#restoreB'); if (rs) rs.onclick = async () => { const ids = await window.NATIVE.restore(); let n = 0;
+    if (ids.includes('muretto_pro')) { S.pro = true; S.noAds = true; n++; } if (ids.includes('remove_ads')) { S.noAds = true; n++; }
+    if (ids.includes('starter_pack')) { S.starterBought = true; if (!S.unlocked.includes('#C9A227')) S.unlocked.push('#C9A227'); n++; }
+    save(); toast(n ? 'Acquisti ripristinati' : 'Nessun acquisto da ripristinare'); track('iap_restore', { n }); renderBox(); openShop(source); };
+  const pv = $('#privB'); if (pv) pv.onclick = () => window.NATIVE.privacy();
 }
 function buy(key, source) {
   const k = SKU[key], c = C();
@@ -3406,6 +3414,18 @@ async function rewarded(placement) {
   return ok;
 }
 
+// App Android: tasto indietro e app in background (vedi muretto-app/native/native.js). Restituisce true se l'ha gestito il gioco.
+window.MURETTO_APP = {
+  back() {
+    if ($('#scrim')) { const x = $('#sx'); if (x) { closeSheet(); return true; } return true; }   // finestra obbligatoria: non si chiude
+    if (screen === 'race' && R) { if (!R.paused) openPause(); return true; }
+    if (['fp', 'qs', 'strat', 'res'].includes(screen)) { if (screen === 'res' && $('#back')) { $('#back').click(); return true; } renderBox(); return true; }
+    if (screen === 'qr') return true;
+    if (screen === 'box' && C() && C().tab && C().tab !== 'w') { C().tab = 'w'; save(); renderBox(); return true; }
+    return false;
+  },
+  pause() { if (screen === 'race' && R && !R.paused) openPause(); }
+};
 window.__muretto = { tutTick:() => tutTick(), renderFP:() => renderFP(), renderQSetup:() => renderQSetup(), renderStrategy:() => renderStrategy(), idealSU:g => idealSU(g), buildTier:(c, t, f) => buildTier(c, t, f), progress:(k, n) => progress(k, n), startDaily:() => startDaily(), plansFor:L => plansFor(L), ensureMgr:c => ensureMgr(c), settleGP:(c, r, p) => settleGP(c, r, p, { gp:'test' }), renderBox:() => renderBox(), startNextSeason:() => startNextSeason(), renderSeasonEnd:() => renderSeasonEnd(), aiPaceOf:c => aiPace(c), attack:() => attack(), defend:() => defend(), canAttack:c => canAttack(c), openDrs:() => openDrs(), CWv:i => CW[i], carH:c => carXYH(c)[2], get R() { return R; }, get T() { return T; }, get IDEAL() { return IDEAL; }, get PROFI() { return PROFI; }, get KS() { return KS; }, get BZ() { return BZ; },
   step:dt => step(dt), order:() => order(), startSession, closePrompt:k => closePrompt(k), boost, lateBrake, S:() => S, newCareer, draft, loadTrack, CALENDAR, refLap, simQuali, renderBox, endSession };
 if (S.career) renderBox(); else renderStart();

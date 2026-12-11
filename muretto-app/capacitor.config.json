@@ -1,0 +1,8 @@
+{
+  "appId": "app.muretto.game",
+  "appName": "Muretto",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0A0E1A"
+  }
+}

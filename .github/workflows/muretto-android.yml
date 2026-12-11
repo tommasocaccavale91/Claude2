@@ -1,0 +1,72 @@
+name: Muretto Android build
+
+on:
+  push:
+    branches: ['ccr-**', 'claude/**', 'main']
+    paths: ['muretto/**', 'muretto-app/**', '.github/workflows/muretto-android.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: muretto-android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: muretto-app
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: muretto-app/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Use the Android SDK preinstalled on the runner
+        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web and sync Android
+        run: npm run sync
+
+      - name: Prepare signing key (only if secrets are set)
+        env:
+          KEYSTORE_B64: ${{ secrets.MURETTO_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build APK (test) and AAB (Play Store)
+        working-directory: muretto-app/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.MURETTO_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.MURETTO_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.MURETTO_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: muretto-apk-di-prova
+          path: muretto-app/android/app/build/outputs/apk/debug/*.apk
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: muretto-aab-play-store
+          path: muretto-app/android/app/build/outputs/bundle/release/*.aab
