@@ -92,5 +92,17 @@ Non serve altro. Se vuoi investire di più, la spesa che rende di più è il tes
 - Inviare i messaggi dal tuo profilo e fare le call di vendita.
 - Avere l'accesso agli account dei clienti (Google: utente in sola lettura; Meta: Business Manager con ruolo analista).
 
-## Seconda fonte: "Il Procuratore"
+## Altre fonti di entrata (cartella `prodotti/`)
+Le tre fonti sono collegate: la newsletter e il calcolatore portano lettori, il kit li trasforma in clienti paganti, e il servizio è dove si guadagna di più.
+
+| Fonte | Tipo | Prezzo | Tuo tempo | Incasso realistico a 6 mesi |
+|---|---|---|---|---|
+| **Servizio Margine Ads** (questa cartella) | abbonamento | €190–590/mese | ~45 h/mese | €3.000–4.500/mese |
+| **Kit Margine Ads** (`prodotti/kit-margine/`) | prodotto digitale, vendita singola | €39 | quasi zero dopo il lancio | €700–2.200/mese, se c'è traffico |
+| **Newsletter "Ads in 5 minuti"** (`prodotti/newsletter/`) | abbonamento | €7/mese o €59/anno | 30 min a settimana | €90–370/mese, cresce piano |
+| **Gioco "Il Procuratore"** | pubblicità e acquisti in app | gratuito | zero | da decine a poche centinaia di €/mese |
+
+Investimento in più: €0 per kit e newsletter (Lemon Squeezy e Substack prendono solo una percentuale sulle vendite).
+
+## Il gioco "Il Procuratore"
 Il gioco nella cartella principale è già pronto per Android, con pubblicità AdMob e acquisti in app. Per pubblicarlo servono €25 una tantum per l'account sviluppatore Google Play, più il test chiuso obbligatorio con 12 tester per 14 giorni (vedi `docs/PUBBLICAZIONE.md`). Le entrate realistiche sono modeste e incerte (da decine a poche centinaia di euro al mese senza promozione a pagamento), quindi è un'opzione in più, non il piano principale.
