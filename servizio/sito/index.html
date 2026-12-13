@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margine Ads · Quanto guadagni davvero con Google e Meta Ads</title>
+<meta name="description" content="Calcolatore gratuito del ROAS di pareggio e servizio mensile di controllo delle campagne Google Ads e Meta Ads per e-commerce e attività locali.">
+<style>
+  :root{
+    --ink:#16202c; --ink2:#4a5666; --line:#dfe3e8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#0f7b5a; --accent-ink:#ffffff; --warn:#b4471f; --soft:#eef6f2;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+  .logo{font-weight:800;letter-spacing:-.02em;font-size:20px;text-decoration:none;color:var(--ink)}
+  .logo span{color:var(--accent)}
+  .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:650;padding:12px 20px;border-radius:10px;border:0;cursor:pointer;font-size:16px}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+  .hero{padding:48px 0 32px}
+  .hero h1{font-size:clamp(32px,5.2vw,54px);line-height:1.08;letter-spacing:-.025em;margin:0 0 16px;max-width:17ch}
+  .hero p{font-size:19px;color:var(--ink2);max-width:58ch;margin:0 0 24px}
+  section{padding:44px 0}
+  h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.02em;margin:0 0 10px;line-height:1.15}
+  .lead{color:var(--ink2);max-width:62ch;margin:0 0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+  /* calcolatore */
+  .calc{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+  label small{display:block;font-weight:400;color:var(--ink2)}
+  input,select{width:100%;padding:10px 12px;font-size:16px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .full{grid-column:1/-1}
+  .out{background:var(--soft);border-color:#cfe5da}
+  .kpi{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid #d6e8df;gap:12px}
+  .kpi:last-of-type{border-bottom:0}
+  .kpi .lbl{font-size:14px;color:var(--ink2)}
+  .kpi .val{font-size:26px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .kpi.big .val{font-size:38px;color:var(--accent)}
+  .verdict{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid #d6e8df;font-size:15px}
+  .verdict.bad{border-color:#efc7b6;background:#fff6f2;color:var(--warn)}
+  .verdict.good{color:var(--accent)}
+  .note{font-size:13px;color:var(--ink2);margin-top:10px}
+  /* prezzi */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .plan{display:flex;flex-direction:column}
+  .plan h3{margin:0 0 4px;font-size:20px}
+  .plan .price{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+  .plan .price small{font-size:15px;font-weight:500;color:var(--ink2)}
+  .plan .sub{font-size:14px;color:var(--ink2);margin-bottom:14px}
+  .plan ul{padding-left:18px;margin:0 0 20px;flex:1}
+  .plan li{margin:6px 0}
+  .plan.feat{border:2px solid var(--accent);position:relative}
+  .tag{position:absolute;top:-12px;left:20px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.03em;text-transform:uppercase}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+  .steps .card::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:800;margin-bottom:10px}
+  .steps h3{margin:0 0 6px;font-size:18px}
+  .steps p{margin:0;color:var(--ink2)}
+  .pain{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .pain div{padding:14px 16px;border-left:3px solid var(--warn);background:#fff;border-radius:0 10px 10px 0}
+  details{border-bottom:1px solid var(--line);padding:14px 0}
+  summary{font-weight:650;cursor:pointer}
+  details p{color:var(--ink2);margin:8px 0 0}
+  footer{padding:32px 0 48px;color:var(--ink2);font-size:14px;border-top:1px solid var(--line);margin-top:24px}
+  @media (max-width:820px){
+    .calc,.plans,.steps,.pain{grid-template-columns:1fr}
+    .fields{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">Margine<span>Ads</span></a>
+    <a class="btn ghost" href="#prezzi">Prezzi</a>
+  </header>
+
+  <div class="hero">
+    <h1>Il ROAS ti dice quanto vendi. Non quanto guadagni.</h1>
+    <p>Controlliamo ogni mese le tue campagne Google Ads e Meta Ads e ti diciamo in euro quanto ti restano in tasca, dove stai sprecando e cosa cambiare. Per e-commerce e attività locali.</p>
+    <a class="btn" href="#calcolatore">Calcola il tuo ROAS di pareggio, gratis</a>
+  </div>
+</div>
+
+<section id="calcolatore">
+  <div class="wrap">
+    <h2>Calcolatore del ROAS di pareggio</h2>
+    <p class="lead">Sotto il ROAS di pareggio ogni euro speso in pubblicità ti fa perdere soldi, anche se le vendite crescono. Inserisci i numeri di un ordine medio.</p>
+    <div class="calc">
+      <div class="card">
+        <div class="fields">
+          <div><label for="p">Valore medio dell'ordine<small>€, IVA inclusa</small></label><input id="p" type="number" inputmode="decimal" value="60" min="0" step="0.01"></div>
+          <div><label for="iva">IVA<small>%</small></label><input id="iva" type="number" inputmode="decimal" value="22" min="0" step="1"></div>
+          <div><label for="c">Costo del prodotto<small>€ per ordine, IVA esclusa</small></label><input id="c" type="number" inputmode="decimal" value="18" min="0" step="0.01"></div>
+          <div><label for="s">Spedizione a tuo carico<small>€ per ordine</small></label><input id="s" type="number" inputmode="decimal" value="6" min="0" step="0.01"></div>
+          <div><label for="f">Commissioni di pagamento<small>% sull'incasso</small></label><input id="f" type="number" inputmode="decimal" value="2" min="0" step="0.1"></div>
+          <div><label for="o">Altri costi per ordine<small>€: imballo, resi, app</small></label><input id="o" type="number" inputmode="decimal" value="3" min="0" step="0.01"></div>
+          <div><label for="t">Utile che vuoi tenere<small>% sul fatturato netto</small></label><input id="t" type="number" inputmode="decimal" value="10" min="0" step="1"></div>
+          <div><label for="vat">Il valore di conversione in Google/Meta è<small>come lo invia il tuo sito</small></label>
+            <select id="vat"><option value="1">con IVA</option><option value="0">senza IVA</option></select></div>
+          <div class="full"><label for="r">Il tuo ROAS attuale<small>facoltativo: lo leggi in Google Ads o Gestione inserzioni</small></label><input id="r" type="number" inputmode="decimal" placeholder="es. 3,2" min="0" step="0.1"></div>
+        </div>
+      </div>
+      <div class="card out" aria-live="polite">
+        <div class="kpi big"><span class="lbl">ROAS di pareggio</span><span class="val" id="o-be">–</span></div>
+        <div class="kpi"><span class="lbl">ROAS per tenere l'utile che vuoi</span><span class="val" id="o-tg">–</span></div>
+        <div class="kpi"><span class="lbl">Costo massimo per ordine (pareggio)</span><span class="val" id="o-cpa">–</span></div>
+        <div class="kpi"><span class="lbl">Margine per ordine prima della pubblicità</span><span class="val" id="o-m">–</span></div>
+        <div class="verdict" id="o-v">Inserisci il tuo ROAS attuale per sapere se ogni €100 spesi ti fanno guadagnare o perdere.</div>
+        <p class="note">Calcolo per ordine medio. Non include costi fissi (affitto, stipendi) né il valore dei clienti che tornano a comprare. Nel Check-up lo facciamo per ogni categoria di prodotto.</p>
+        <a class="btn" style="margin-top:12px" id="cta-calc" href="#prezzi">Voglio il conto esatto sul mio account</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Ti riconosci?</h2>
+    <p class="lead">Sono le cose che troviamo più spesso negli account dei piccoli e-commerce.</p>
+    <div class="pain">
+      <div>L'agenzia ti manda un ROAS di 4 e il conto in banca non cresce.</div>
+      <div>Paghi parole di ricerca che non c'entrano niente con quello che vendi.</div>
+      <div>Le stesse creatività girano da mesi e il costo per vendita sale.</div>
+      <div>Le conversioni sono contate due volte, o non sono contate affatto.</div>
+    </div>
+  </div>
+</section>
+
+<section id="prezzi">
+  <div class="wrap">
+    <h2>Tre modi per lavorare insieme</h2>
+    <p class="lead">Nessun vincolo lungo. Prezzi IVA esclusa.</p>
+    <div class="plans">
+      <div class="card plan">
+        <h3>Check-up Margine</h3>
+        <div class="price">€290 <small>una volta</small></div>
+        <div class="sub">Consegna in 5 giorni lavorativi</div>
+        <ul>
+          <li>Analisi di Google Ads e Meta Ads</li>
+          <li>ROAS di pareggio per categoria di prodotto</li>
+          <li>Sprechi trovati, in euro</li>
+          <li>10 azioni in ordine di priorità</li>
+          <li>Scalato dal primo mese se ti abboni entro 30 giorni</li>
+        </ul>
+        <a class="btn" data-plan="checkup" href="#">Prenota il Check-up</a>
+      </div>
+      <div class="card plan feat">
+        <span class="tag">Il più scelto</span>
+        <h3>Sorveglianza</h3>
+        <div class="price">€190 <small>/ mese</small></div>
+        <div class="sub">Minimo 3 mesi · accesso in sola lettura</div>
+        <ul>
+          <li>Controllo ogni settimana: costi, conversioni, tracciamento</li>
+          <li>Allarme subito se qualcosa si rompe</li>
+          <li>Parole da escludere e creatività da cambiare</li>
+          <li>Report mensile con il margine reale</li>
+          <li>Ideale se hai già un'agenzia o gestisci da solo</li>
+        </ul>
+        <a class="btn" data-plan="sorveglianza" href="#">Attiva la Sorveglianza</a>
+      </div>
+      <div class="card plan">
+        <h3>Gestione</h3>
+        <div class="price">€590 <small>/ mese</small></div>
+        <div class="sub">+ €390 di avvio · budget ads fino a €6.000/mese</div>
+        <ul>
+          <li>Tutto quello della Sorveglianza</li>
+          <li>Gestione diretta di Google e Meta</li>
+          <li>Nuove creatività e test ogni mese</li>
+          <li>Una call al mese sui numeri</li>
+        </ul>
+        <a class="btn ghost" data-plan="gestione" href="#">Parliamone</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Come funziona</h2>
+    <div class="steps">
+      <div class="card"><h3>Ci dai l'accesso</h3><p>In sola lettura per Check-up e Sorveglianza. Non tocchiamo niente senza il tuo ok.</p></div>
+      <div class="card"><h3>Facciamo i conti</h3><p>Incrociamo spesa, vendite e i tuoi costi reali. Il risultato è in euro, non in percentuali.</p></div>
+      <div class="card"><h3>Ricevi le priorità</h3><p>Una lista breve: cosa spegnere, cosa spingere, cosa correggere. Puoi farlo tu, la tua agenzia o noi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Domande frequenti</h2>
+    <details><summary>Ho già un'agenzia. Ha senso?</summary><p>Sì, la Sorveglianza nasce per questo: un secondo parere indipendente che controlla i numeri ogni settimana. Lavoriamo in sola lettura e le modifiche restano alla tua agenzia.</p></details>
+    <details><summary>Quanto devo spendere in pubblicità perché convenga?</summary><p>Dai €1.000 al mese in su. Sotto quella cifra di solito basta il Check-up una volta.</p></details>
+    <details><summary>Posso disdire?</summary><p>La Sorveglianza ha un minimo di 3 mesi, poi si disdice in qualsiasi momento con 30 giorni di preavviso. La Gestione si disdice con 30 giorni di preavviso.</p></details>
+    <details><summary>Lavorate anche con attività locali?</summary><p>Sì: ristoranti, studi, negozi. Al posto del ROAS usiamo il costo per contatto o per prenotazione e lo confrontiamo con quanto vale un cliente per te.</p></details>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <div id="f-legal">Margine Ads · <span data-cfg="owner"></span> · P. IVA <span data-cfg="vat"></span> · <a data-cfg-mail href="#">email</a></div>
+  </footer>
+</div>
+
+<script>
+/* ===== DA COMPILARE PRIMA DI PUBBLICARE =====
+   Se un link Stripe resta vuoto, il pulsante apre un'email precompilata. */
+const CONFIG = {
+  email: "",          // es. "ciao@margineads.it"
+  owner: "",          // nome e cognome o ragione sociale
+  vat: "",            // partita IVA
+  stripe: {
+    checkup: "",      // Payment Link Stripe del Check-up (€290)
+    sorveglianza: "", // Payment Link Stripe in abbonamento (€190/mese)
+    gestione: ""      // lascia vuoto: la Gestione si vende con una call
+  }
+};
+
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat(String($(id).value).replace(",", ".")); return isNaN(v) ? 0 : v; };
+const eur = v => v.toLocaleString("it-IT", {style:"currency", currency:"EUR", maximumFractionDigits:2});
+const x = v => isFinite(v) && v > 0 ? v.toLocaleString("it-IT", {maximumFractionDigits:2}) : "–";
+
+function calc(){
+  const P = num("p"), iva = num("iva")/100, C = num("c"), S = num("s"), f = num("f")/100, O = num("o"), t = num("t")/100;
+  const withVat = $("vat").value === "1";
+  const net = P / (1 + iva);
+  const tracked = withVat ? P : net;            // valore che Google/Meta vedono per ordine
+  const M = net - C - S - f*P - O;              // margine di contribuzione prima delle ads
+  const target = M - t*net;                     // spesa ads per ordine che lascia l'utile voluto
+  $("o-m").textContent = eur(M);
+  $("o-cpa").textContent = M > 0 ? eur(M) : "–";
+  $("o-be").textContent = M > 0 ? x(tracked / M) : "mai";
+  $("o-tg").textContent = target > 0 ? x(tracked / target) : "irraggiungibile";
+
+  const v = $("o-v"); v.className = "verdict";
+  const r = num("r");
+  if (M <= 0){
+    v.className = "verdict bad";
+    v.textContent = "Ogni ordine è in perdita già prima della pubblicità: il problema è il prezzo o i costi, non le campagne.";
+  } else if (r > 0){
+    const orders = (r*100) / tracked;           // ordini ogni €100 spesi
+    const profit = orders*M - 100;
+    v.className = "verdict " + (profit >= 0 ? "good" : "bad");
+    v.textContent = profit >= 0
+      ? `Con un ROAS di ${x(r)}, ogni €100 spesi in pubblicità ti lasciano circa ${eur(profit)} di margine.`
+      : `Con un ROAS di ${x(r)}, ogni €100 spesi in pubblicità ti fanno perdere circa ${eur(-profit)}. Stai comprando fatturato.`;
+  } else {
+    v.textContent = "Inserisci il tuo ROAS attuale per sapere se ogni €100 spesi ti fanno guadagnare o perdere.";
+  }
+}
+["p","iva","c","s","f","o","t","vat","r"].forEach(id => $(id).addEventListener("input", calc));
+calc();
+
+/* pulsanti, contatti e piè di pagina */
+const subjects = {checkup:"Check-up Margine", sorveglianza:"Sorveglianza mensile", gestione:"Gestione campagne"};
+function mailto(plan){
+  const body = `Ciao, mi interessa: ${subjects[plan]}.\n\nSito: \nSpesa mensile in pubblicità (circa): \nPiattaforme: Google / Meta\n`;
+  return `mailto:${CONFIG.email}?subject=${encodeURIComponent(subjects[plan])}&body=${encodeURIComponent(body)}`;
+}
+document.querySelectorAll("[data-plan]").forEach(a => {
+  const plan = a.dataset.plan;
+  a.href = CONFIG.stripe[plan] || mailto(plan);
+});
+$("cta-calc").addEventListener("click", () => {
+  if (window.gtag) gtag("event", "calc_cta", {roas_be: $("o-be").textContent});
+});
+document.querySelectorAll("[data-cfg]").forEach(el => el.textContent = CONFIG[el.dataset.cfg] || "[da compilare]");
+document.querySelectorAll("[data-cfg-mail]").forEach(a => { a.href = "mailto:" + CONFIG.email; a.textContent = CONFIG.email || "[email da compilare]"; });
+</script>
+</body>
+</html>
