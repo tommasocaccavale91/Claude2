@@ -45,7 +45,44 @@
 | Supporto per coperchi in cucina | prezzo basso, margine troppo stretto per Meta Ads |
 | Prodotti con "paga alla consegna" e sconti del 50–70% | troppi resi e rischio di sanzioni per prezzi barrati falsi |
 
-## Proposta per il test da €1.000
+## Secondo giro: anticipare i trend (13 dicembre 2026)
+
+### Il metodo: guardare dove i prodotti esplodono prima
+I prodotti arrivano in Italia dopo essere esplosi altrove. Dal segnale più precoce (e più rischioso) a quello più tardivo:
+
+| Dove | Anticipo sull'Italia | Rischio | Da qui posso controllarlo? |
+|---|---|---|---|
+| Cina (Douyin, 1688) | 6–12 mesi | alto: non sai se piacerà agli europei | no |
+| TikTok organico USA e UK, classifiche TikTok Shop | 3–6 mesi | medio | no (bloccato dalla rete); tu sì, oppure con strumenti come Kalodata |
+| **Inserzioni Meta in USA, UK e Germania che stanno crescendo** | **1–3 mesi** | **basso: qualcuno ha già dimostrato che vende** | **sì** |
+| Amazon "Movers & Shakers" USA e Germania | 1–3 mesi | basso | no (bloccato dalla rete) |
+| Inserzioni Meta in Italia | 0 | il prodotto è già affollato | sì |
+
+**Il punto giusto:** un prodotto che sta crescendo all'estero ma in Italia **non c'è ancora, oppure c'è solo con annunci in inglese o tradotti male**. Arrivare primi in assoluto (Cina, TikTok) significa pagare per far conoscere un prodotto nuovo senza sapere se piace. Con €1.000 non conviene.
+
+### Il candidato nuovo: zaino-fascia traspirante per cani e gatti piccoli (animali e tempo libero) · **il più forte finora**
+- **All'estero:** la stessa rete di negozi lo spinge con **circa 15 pagine diverse** negli Stati Uniti, in Germania, Francia, Spagna e Regno Unito, con decine di varianti tra il 3 e il 13 dicembre. Altri venditori separati fanno prodotti simili (fascia per bassotti, zaino orizzontale).
+  - [Vedi inserzione USA](https://www.facebook.com/ads/library/?id=1342310678011541) · [Vedi inserzione Germania/Francia/Spagna/Regno Unito](https://www.facebook.com/ads/library/?id=1804844607482766)
+- **In Italia:** quella rete mostra 39 annunci **solo in inglese**, con frasi gonfiate ("8966 venduti nelle ultime 24 ore"). In italiano c'è **"Sweet Animal – Zaino Pet&Go", con annunci attivi da maggio 2026, cioè 7 mesi**: è il segnale più forte che ho trovato, perché nessuno tiene acceso un annuncio per 7 mesi se ci perde. Poi c'è Zoo Passion, con 2 annunci dal 7 dicembre.
+  - [Vedi inserzione: Sweet Animal](https://www.facebook.com/ads/library/?id=1873902339939595) · [Vedi inserzione in inglese in Italia](https://www.facebook.com/ads/library/?id=1789573022734934)
+- **Il nostro spazio:** essere il primo **marchio italiano**, con testi in italiano, recensioni vere, consegna da magazzino UE in 3–5 giorni e nessuna cifra inventata. Contro annunci in inglese con numeri falsi, è un vantaggio concreto.
+- **Offerta proposta:** €44,90.
+- **Conti stimati:** prodotto €10, spedizione €6, commissioni €0,90, altri €2 → margine **€17,90** → **ROAS di pareggio 2,51**.
+- **Dimostrazione video:** il cane che sbuca dalla fascia sul treno o al mercato, le mani libere, la rete traspirante. Funziona bene anche con un creator.
+- **Rischi:** la rete può abbassare i prezzi. Per i cani serve una tabella taglie chiara (fino a 5–7 kg). Regole: tessile, quindi bastano etichetta, sostanze vietate (REACH) e GPSR, niente di complicato.
+
+### Altri segnali dall'estero
+| Prodotto | All'estero | In Italia | Perché non subito |
+|---|---|---|---|
+| Cucchiaio-bilancia digitale da cucina | 2 venditori separati negli USA, molte varianti | quasi assente | è elettronico: in Italia chi vende apparecchi elettronici deve iscriversi ai registri per lo smaltimento (RAEE e pile). Fattibile, ma non per il primo test |
+| Ciotola anti-schizzo per cani ("Stop giving your dog water in a bowl") | 2 pagine USA | da verificare | segnale ancora debole |
+| Tagliaunghie elettrico per animali | 1 pagina USA | da verificare | elettronico (stesso problema RAEE) |
+
+### Proposta aggiornata per il test da €1.000
+1. **Zaino-fascia traspirante**: €400 di pubblicità. Prova all'estero più un venditore italiano attivo da 7 mesi.
+2. **Raccogli-peli per lavatrice**: €400 di pubblicità. In alternativa il telo per il bagagliaio, se dai video il raccogli-peli non convince.
+
+## Proposta per il test da €1.000 (primo giro)
 | Voce | Costo |
 |---|---|
 | Campioni dei prodotti 1 e 2 (2–3 fornitori a confronto) | ~€80 |
